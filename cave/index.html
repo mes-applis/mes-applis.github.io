@@ -25,10 +25,10 @@ h1{font:700 38px/1.05 "Cormorant Garamond",Georgia,serif;margin:0;color:var(--or
 .chip .dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:5px;vertical-align:middle}
 .chip[aria-pressed=true]{border-color:var(--or);background:#2c1c20;box-shadow:0 0 0 1px var(--or) inset}
 .chip:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--or);outline-offset:2px}
-.stage{position:relative;height:min(62vh,440px);perspective:1100px;touch-action:pan-y;cursor:grab;user-select:none;overflow:hidden}
+.stage{position:relative;height:min(66vh,520px);perspective:1100px;touch-action:pan-y;cursor:grab;user-select:none;overflow:hidden}
 .stage:active{cursor:grabbing}
 .ring{position:absolute;left:50%;top:44%;width:0;height:0;transform-style:preserve-3d}
-.item{position:absolute;left:-46px;top:-140px;width:92px;height:280px;transform-style:preserve-3d;transition:opacity .3s,filter .3s}
+.item{position:absolute;left:-62px;top:-180px;width:124px;height:378px;transform-style:preserve-3d;transition:opacity .3s,filter .3s}
 .item svg{width:100%;height:100%;filter:drop-shadow(0 14px 18px rgba(0,0,0,.6))}
 .item.front svg{filter:drop-shadow(0 0 22px rgba(212,176,106,.45)) drop-shadow(0 14px 18px rgba(0,0,0,.6))}
 .floor{position:absolute;left:50%;top:78%;width:min(560px,92vw);height:70px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse,rgba(212,176,106,.22),transparent 70%)}
@@ -76,8 +76,8 @@ form.fm input,form.fm select{display:block;width:100%;margin-top:4px;min-height:
 [hidden]{display:none!important}
 .item img.cut{width:100%;height:100%;object-fit:contain;object-position:50% 100%;pointer-events:none;filter:drop-shadow(0 14px 18px rgba(0,0,0,.6))}
 .item.front img.cut{filter:drop-shadow(0 0 22px rgba(212,176,106,.45)) drop-shadow(0 14px 18px rgba(0,0,0,.6))}
-.big{height:240px;margin:6px 0 14px;text-align:center}
-.big img{height:100%;max-width:100%;object-fit:contain;filter:drop-shadow(0 10px 16px rgba(0,0,0,.6))}
+.big{height:min(60vh,420px);margin:6px 0 14px;text-align:center}
+.big img{height:100%;max-width:100%;object-fit:contain;border-radius:6px;box-shadow:0 10px 24px rgba(0,0,0,.6)}
 .reco img.cut{width:34px;height:104px;object-fit:contain;flex:none}
 @media(prefers-reduced-motion:reduce){.item{transition:none}}
 </style>
@@ -216,7 +216,7 @@ function build(){
  const n=Math.max(list.length,1);
  step=360/n;
  const vw=Math.min(stage.clientWidth,720);
- R=n<3?90:Math.max(150,Math.min(vw*0.42,(n*120)/(2*Math.PI)));
+ R=n<3?110:Math.max(170,Math.min(vw*0.45,(n*150)/(2*Math.PI)));
  ring.innerHTML=list.map((w,i)=>`<div class="item" data-i="${i}">${pic(w)}</div>`).join('');
  angle=0;chips();render();
 }
@@ -265,7 +265,7 @@ function openWine(w){
  const year=new Date().getFullYear();
  const garde=!w.avant||w.avant>=9999?'—':w.avant<=year?'À boire maintenant':`À boire avant ${w.avant}`;
  card.innerHTML=`<button class="close" data-x>Fermer</button>
- ${CUT[w.id]?`<div class="big"><img src="${CUT[w.id]}" alt=""></div>`:''}
+ ${w.lab?`<div class="big"><img src="${esc(w.lab)}" alt="Étiquette"></div>`:''}
  <h2>${esc(w.d)}</h2><p class="sub">${esc(w.a)} · ${w.m||'Sans millésime'}</p>
  <div class="grid"><div><small>Couleur</small>${COL[w.t].n}</div><div><small>Garde</small>${garde}</div></div>
  <div class="qty"><button class="minus" data-d="-1" aria-label="Moins un">−1</button><div class="v"><b id="qv">${w.q}</b><small>en cave</small></div><button class="plus" data-d="1" aria-label="Plus un">+1</button></div>
