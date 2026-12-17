@@ -74,12 +74,11 @@ form.fm input,form.fm select{display:block;width:100%;margin-top:4px;min-height:
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .quick button[aria-pressed=true]{background:var(--bx);border-color:var(--bx);color:#fff}
 [hidden]{display:none!important}
-.ph{width:100%;height:100%;background:#f6f1ea;border-radius:14px;padding:8px 4px;box-shadow:0 14px 24px rgba(0,0,0,.6)}
-.ph img{width:100%;height:100%;object-fit:contain;pointer-events:none}
-.item.front .ph{box-shadow:0 0 0 2px var(--or),0 0 26px rgba(212,176,106,.45)}
-.big{background:#f6f1ea;border-radius:16px;height:220px;padding:10px;margin:6px 0 14px}
-.big img{width:100%;height:100%;object-fit:contain}
-.reco .ph{width:40px;height:104px;flex:none;padding:3px;border-radius:8px}
+.item img.cut{width:100%;height:100%;object-fit:contain;object-position:50% 100%;pointer-events:none;filter:drop-shadow(0 14px 18px rgba(0,0,0,.6))}
+.item.front img.cut{filter:drop-shadow(0 0 22px rgba(212,176,106,.45)) drop-shadow(0 14px 18px rgba(0,0,0,.6))}
+.big{height:240px;margin:6px 0 14px;text-align:center}
+.big img{height:100%;max-width:100%;object-fit:contain;filter:drop-shadow(0 10px 16px rgba(0,0,0,.6))}
+.reco img.cut{width:34px;height:104px;object-fit:contain;flex:none}
 @media(prefers-reduced-motion:reduce){.item{transition:none}}
 </style>
 </head>
@@ -161,8 +160,46 @@ function bottle(w){
  </svg>`;
 }
 
-function pic(w){return w.img&&!w.imgKo?`<div class="ph"><img src="${esc(w.img)}" alt="" draggable="false" referrerpolicy="no-referrer" data-id="${esc(w.id)}"></div>`:bottle(w)}
-addEventListener('error',e=>{const im=e.target;if(im.tagName==='IMG'&&im.dataset.id){const w=wines.find(x=>String(x.id)===im.dataset.id);if(w){w.imgKo=1;im.parentElement.outerHTML=bottle(w)}}},true);
+const CUT={};
+function pic(w){const c=CUT[w.id];return c?`<img class="cut" src="${c}" alt="" draggable="false">`:bottle(w)}
+function cutKey(w){return 'cut2:'+w.id+':'+w.m+':'+w.img}
+function cutout(w){
+ if(!w.img||CUT[w.id])return Promise.resolve();
+ try{const c=localStorage.getItem(cutKey(w));if(c){CUT[w.id]=c;return Promise.resolve()}}catch(e){}
+ return new Promise(res=>{
+  const im=new Image();im.crossOrigin='anonymous';
+  im.onload=()=>{try{
+   const H=520,sc=Math.min(1,H/im.naturalHeight),W=Math.round(im.naturalWidth*sc),h=Math.round(im.naturalHeight*sc);
+   const cv=document.createElement('canvas');cv.width=W;cv.height=h;const x=cv.getContext('2d');x.drawImage(im,0,0,W,h);
+   const d=x.getImageData(0,0,W,h),p=d.data,n=W*h;
+   // couleur de fond : moyenne des coins
+   let br=0,bg=0,bb=0,cs=[[0,0],[W-1,0],[0,h-1],[W-1,h-1]];cs.forEach(([i,j])=>{const k=(j*W+i)*4;br+=p[k];bg+=p[k+1];bb+=p[k+2]});br/=4;bg/=4;bb/=4;
+   const dist=k=>Math.abs(p[k]-br)+Math.abs(p[k+1]-bg)+Math.abs(p[k+2]-bb);
+   const T=60,seen=new Uint8Array(n),st=[];
+   for(let i=0;i<W;i++){st.push(i,(h-1)*W+i)}for(let j=0;j<h;j++){st.push(j*W,j*W+W-1)}
+   while(st.length){const q=st.pop();if(seen[q])continue;const k=q*4;if(p[k+3]<10||dist(k)<T){seen[q]=1;const i=q%W,j=(q/W)|0;if(i>0)st.push(q-1);if(i<W-1)st.push(q+1);if(j>0)st.push(q-W);if(j<h-1)st.push(q+W)}}
+   let minx=W,miny=h,maxx=0,maxy=0;
+   for(let q=0;q<n;q++){const k=q*4;if(seen[q]){p[k+3]=0;continue}
+    const i=q%W,j=(q/W)|0;
+    const e=(i>0&&seen[q-1])||(i<W-1&&seen[q+1])||(j>0&&seen[q-W])||(j<h-1&&seen[q+W]);
+    if(e)p[k+3]=Math.min(p[k+3],Math.max(60,Math.min(255,dist(k)*3)));
+    if(i<minx)minx=i;if(i>maxx)maxx=i;if(j<miny)miny=j;if(j>maxy)maxy=j}
+   if(maxx-minx<10||maxy-miny<30)return res();
+   x.putImageData(d,0,0);
+   const o=document.createElement('canvas');o.width=maxx-minx+1;o.height=maxy-miny+1;o.getContext('2d').drawImage(cv,-minx,-miny);
+   if(w.m){const g=o.getContext('2d'),OW=o.width,OH=o.height,bw=Math.max(40,OW*.5),bh=bw*.42,cx=OW/2,cy=OH*.34;
+    g.save();g.shadowColor='rgba(0,0,0,.45)';g.shadowBlur=6;g.shadowOffsetY=2;
+    const gr=g.createLinearGradient(cx-bw/2,0,cx+bw/2,0);gr.addColorStop(0,'#9c7a35');gr.addColorStop(.35,'#f1d98f');gr.addColorStop(.6,'#d4b06a');gr.addColorStop(1,'#8a6a2c');
+    g.fillStyle=gr;g.beginPath();g.ellipse(cx,cy,bw/2,bh/2,0,0,Math.PI*2);g.fill();g.restore();
+    g.strokeStyle='#5a3f12';g.lineWidth=Math.max(1,bw*.03);g.beginPath();g.ellipse(cx,cy,bw/2-g.lineWidth*1.5,bh/2-g.lineWidth*1.5,0,0,Math.PI*2);g.stroke();
+    g.fillStyle='#3a1a10';g.font=`700 ${Math.round(bh*.62)}px "Cormorant Garamond",Georgia,serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(String(w.m),cx,cy+bh*.04)}
+   const url=o.toDataURL('image/webp',.85);CUT[w.id]=url;try{localStorage.setItem(cutKey(w),url)}catch(e){}
+  }catch(e){}res()};
+  im.onerror=()=>res();
+  im.src='https://images.weserv.nl/?url='+encodeURIComponent(w.img.replace(/^https?:\/\//,''))+'&output=png&h=700';
+ });
+}
+function cutAll(){Promise.all(wines.map(cutout)).then(()=>{if(Object.keys(CUT).length){const a=angle;build();angle=a;render()}})}
 function chips(){
  const tot=wines.reduce((s,w)=>s+w.q,0);
  document.getElementById('tot').textContent=tot;
@@ -226,7 +263,7 @@ function openWine(w){
  const year=new Date().getFullYear();
  const garde=!w.avant||w.avant>=9999?'—':w.avant<=year?'À boire maintenant':`À boire avant ${w.avant}`;
  card.innerHTML=`<button class="close" data-x>Fermer</button>
- ${w.img&&!w.imgKo?`<div class="big"><img src="${esc(w.img)}" alt="" referrerpolicy="no-referrer"></div>`:''}
+ ${CUT[w.id]?`<div class="big"><img src="${CUT[w.id]}" alt=""></div>`:''}
  <h2>${esc(w.d)}</h2><p class="sub">${esc(w.a)} · ${w.m||'Sans millésime'}</p>
  <div class="grid"><div><small>Couleur</small>${COL[w.t].n}</div><div><small>Garde</small>${garde}</div></div>
  <div class="qty"><button class="minus" data-d="-1" aria-label="Moins un">−1</button><div class="v"><b id="qv">${w.q}</b><small>en cave</small></div><button class="plus" data-d="1" aria-label="Plus un">+1</button></div>
@@ -303,11 +340,11 @@ function openForm(w){
 }
 document.getElementById('addBtn').onclick=()=>openForm();
 addEventListener('resize',()=>{build()});
-build();save();
+build();save();cutAll();
 fetch('vins.json',{cache:'no-store'}).then(r=>r.ok?r.json():[]).then(cat=>{if(!cat.length)return;
  wines=wines.filter(w=>!w.ex);
  cat.forEach(c=>{const o=wines.find(w=>String(w.id)===String(c.id));if(o){const q=o.q;Object.assign(o,c,{q})}else wines.push({...c})});
- save();build()}).catch(()=>{});
+ save();build();cutAll()}).catch(()=>{});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{});
 }
 </script>
