@@ -1,6 +1,6 @@
 [
- {"id":"latour-bgn-pn-2022","d":"Louis Latour","a":"Bourgogne Pinot Noir","m":2022,"t":"rouge","f":"bgn","q":2,"avant":2028,"p":["volaille","saumon","charcuterie","poisson","fromage"],"img":"https://media.danmurphys.com.au/dmo/product/887203-1.png?impolicy=PROD_MD"},
- {"id":"tariquet-pg-2025","d":"Domaine Tariquet","a":"Premières Grives · Côtes de Gascogne","m":2025,"t":"blanc","f":"bdx","q":2,"avant":2027,"p":["apéritif","foie gras","dessert","fromage"],"img":"https://assets.wine.com/winecom/image/upload/w_600,h_400,dpr_2.0,c_fit,f_auto,q_auto:good,fl_progressive/nhol0dkvu0zqhgnbnjiv.jpg"},
- {"id":"cauhape-ballet-2024","d":"Domaine Cauhapé","a":"Jurançon · Ballet d'Octobre","m":2024,"t":"blanc","f":"bgn","q":2,"avant":2030,"p":["apéritif","foie gras","dessert","fromage"],"img":"https://media.nicks.com.au/cdn-cgi/image/fit=scale-down,f=auto,w=1200/products/7f72224f/2020-domaine-cauhape-ballet-doctobre-jurancon.jpg"},
- {"id":"beaulort-sauternes-2006","d":"Beaulort","a":"Sauternes","m":2006,"t":"blanc","f":"bdx","q":1,"avant":2035,"p":["foie gras","dessert","fromage","fromage bleu"],"img":"https://media-viniou.com/wine-info/246370/vin-blanc-liquoreux-beaulort-2008-france-bordeaux-sauternes-aoc-4.webp"}
+ {"id":"latour-bgn-pn-2022","d":"Louis Latour","a":"Bourgogne Pinot Noir","m":2022,"t":"rouge","f":"bgn","q":2,"avant":2028,"p":["volaille","saumon","charcuterie","poisson","fromage"],"lab":"etiquettes/latour-bgn-pn-2022.jpg","lr":0.908},
+ {"id":"tariquet-pg-2025","d":"Domaine Tariquet","a":"Premières Grives · Côtes de Gascogne","m":2025,"t":"blanc","f":"bdx","q":2,"avant":2027,"p":["apéritif","foie gras","dessert","fromage"],"lab":"etiquettes/tariquet-pg-2025.jpg","lr":1.765},
+ {"id":"cauhape-ballet-2024","d":"Domaine Cauhapé","a":"Jurançon · Ballet d'Octobre","m":2024,"t":"blanc","f":"bgn","q":2,"avant":2030,"p":["apéritif","foie gras","dessert","fromage"],"lab":"etiquettes/cauhape-ballet-2024.jpg","lr":2.0},
+ {"id":"beaulort-sauternes-2006","d":"Beaulort","a":"Sauternes","m":2006,"t":"blanc","f":"bdx","q":1,"avant":2035,"p":["foie gras","dessert","fromage","fromage bleu"],"lab":"etiquettes/beaulort-sauternes-2006.jpg","lr":1.158}
 ]

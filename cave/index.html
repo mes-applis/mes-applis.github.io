@@ -120,8 +120,8 @@ let filt=null,angle=0,vel=0,list=[],step=0,R=260,front=0;
 const ring=document.getElementById('ring'),stage=document.getElementById('stage');
 
 function bottle(w){
- const glass={rouge:'#1f2a1c',blanc:'#b9b06a',rose:'#f4b9bd',champ:'#22301f'}[w.t];
- const liq={rouge:'#3a0d16',blanc:'#e8d48c',rose:'#f08f9a',champ:'#2a3a24'}[w.t];
+ const glass={rouge:'#1c3a24',blanc:'#d9dccb',rose:'#e9dede',champ:'#22301f'}[w.t];
+ const liq={rouge:'#3c0a18',blanc:'#efcb4e',rose:'#f59aa2',champ:'#c9b26a'}[w.t],lo={rouge:.55,blanc:.92,rose:.92,champ:.35}[w.t],ly=w.f==='chp'?95:78;
  const body=w.f==='bdx'?'M38 0h24v70c0 14 26 22 26 42v158a10 10 0 0 1-10 10H22a10 10 0 0 1-10-10V112c0-20 26-28 26-42z'
   :w.f==='chp'?'M42 4h16v66C58 110 92 125 92 170v96q0 14-14 14H22q-14 0-14-14V170C8 125 42 110 42 70z'
   :w.f==='pro'?'M40 0h20v60c0 20 30 40 30 80v130a10 10 0 0 1-10 10H20a10 10 0 0 1-10-10V140c0-40 30-60 30-80z'
@@ -149,14 +149,14 @@ function bottle(w){
  <linearGradient id="k${w.id}" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".6"/><stop offset=".25" stop-color="#fff" stop-opacity=".15"/><stop offset=".35" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity=".1"/><stop offset=".75" stop-color="#000" stop-opacity=".15"/><stop offset="1" stop-color="#000" stop-opacity=".65"/></linearGradient>
  <linearGradient id="l${w.id}" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".45"/><stop offset=".3" stop-color="#000" stop-opacity="0"/><stop offset=".7" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></linearGradient></defs>
  <ellipse cx="50" cy="279" rx="40" ry="3" fill="#000" opacity=".6"/>
- <path d="${body}" fill="${glass}"/><path d="${body}" fill="${liq}" opacity=".55" clip-path="inset(40% 0 0 0)"/><path d="${body}" fill="url(#g${w.id})"/>
+ <path d="${body}" fill="${glass}"/><clipPath id="q${w.id}"><rect x="0" y="${ly}" width="100" height="300"/></clipPath><path d="${body}" fill="${liq}" opacity="${lo}" clip-path="url(#q${w.id})"/><path d="${body}" fill="url(#g${w.id})"/>
  ${top}
-<g transform="translate(0,${w.f==='chp'?26:0})"> <path d="M16 148Q50 155 84 148V232Q50 239 16 232Z" fill="#f4ede1"/>
+${w.lab?labImg(w):`<g transform="translate(0,${w.f==='chp'?26:0})"> <path d="M16 148Q50 155 84 148V232Q50 239 16 232Z" fill="#f4ede1"/>
  <path d="M16 148Q50 155 84 148V158Q50 165 16 158Z" fill="${lbl}"/>
  <text x="50" y="184" text-anchor="middle" font-family="Cormorant Garamond,serif" font-weight="700" font-size="11" fill="#2a1a1e">${esc(w.d.replace('Château ','Ch. ').slice(0,16))}</text>
  <text x="50" y="200" text-anchor="middle" font-family="Inter,sans-serif" font-size="6.5" fill="#5a4a44">${esc(w.a.slice(0,22))}</text>
  <text x="50" y="220" text-anchor="middle" font-family="Cormorant Garamond,serif" font-weight="700" font-size="12" fill="#7a1f33">${w.m||(w.t==='champ'?'Brut':'')}</text>
- <path d="M16 148Q50 155 84 148V232Q50 239 16 232Z" fill="url(#l${w.id})"/></g>
+ <path d="M16 148Q50 155 84 148V232Q50 239 16 232Z" fill="url(#l${w.id})"/></g>`}
  </svg>`;
 }
 
@@ -200,6 +200,8 @@ function cutout(w){
  });
 }
 function cutAll(){Promise.all(wines.map(cutout)).then(()=>{if(Object.keys(CUT).length){const a=angle;build();angle=a;render()}})}
+function labImg(w){const h=Math.min(132,70*(w.lr||1.2)),y=(w.f==='chp'?272:262)-h,c=`M15 ${y}Q50 ${y+5} 85 ${y}V${y+h}Q50 ${y+h+5} 15 ${y+h}Z`;
+ return `<clipPath id="c${w.id}"><path d="${c}"/></clipPath><image href="${esc(w.lab)}" x="15" y="${y}" width="70" height="${h+5}" preserveAspectRatio="xMidYMid slice" clip-path="url(#c${w.id})"/><path d="${c}" fill="url(#l${w.id})"/>`}
 function chips(){
  const tot=wines.reduce((s,w)=>s+w.q,0);
  document.getElementById('tot').textContent=tot;
@@ -343,7 +345,7 @@ addEventListener('resize',()=>{build()});
 build();save();cutAll();
 fetch('vins.json',{cache:'no-store'}).then(r=>r.ok?r.json():[]).then(cat=>{if(!cat.length)return;
  wines=wines.filter(w=>!w.ex);
- cat.forEach(c=>{const o=wines.find(w=>String(w.id)===String(c.id));if(o){const q=o.q;Object.assign(o,c,{q})}else wines.push({...c})});
+ cat.forEach(c=>{const o=wines.find(w=>String(w.id)===String(c.id));if(o){const q=o.q;delete o.img;Object.assign(o,c,{q})}else wines.push({...c})});
  save();build();cutAll()}).catch(()=>{});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{});
 }
