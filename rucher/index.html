@@ -128,6 +128,11 @@ h1{margin:6px 0 0;font-size:38px;font-weight:800;color:#fff;letter-spacing:-.01e
 .ligne.reineL{display:flex;align-items:center;gap:6px;margin:0 0 4px}
 .ligne.reineL.vieille,.ligne.reineL.vieille b{color:#b0451f}
 .reine{width:26px;height:40px;flex:none;transform:rotate(-15deg)}
+.tete{position:relative;display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.menuB{flex:none;width:40px;height:40px;margin-top:8px;border-radius:50%;border:0;background:rgba(30,50,70,.35);color:#fff;font-size:24px;font-weight:800;line-height:1;backdrop-filter:blur(6px)}
+.menu{position:absolute;right:0;top:52px;z-index:6;background:#fff;border-radius:14px;box-shadow:0 10px 28px rgba(40,70,100,.25);overflow:hidden;min-width:190px}
+.menu button{display:block;width:100%;text-align:left;border:0;background:none;padding:12px 16px;font-size:16px;font-weight:600;color:var(--ink)}
+.menu button+button{border-top:1px solid #eee}
 </style>
 </head>
 <body>
@@ -145,17 +150,16 @@ h1{margin:6px 0 0;font-size:38px;font-weight:800;color:#fff;letter-spacing:-.01e
 </div>
 <div id="essaim" aria-hidden="true"></div>
 <main id="accueil">
-  <h1>Mon rucher <span id="meteo" class="hide"></span></h1>
+  <div class="tete"><h1>Mon rucher <span id="meteo" class="hide"></span></h1>
+  <button id="menuB" class="menuB" aria-label="Menu">⋯</button>
+  <div id="menu" class="menu hide"><button id="sauve">💾 Sauvegarder</button><button id="restaure">📂 Restaurer</button></div>
+  <input type="file" id="fic" accept=".json,application/json" class="hide"></div>
   <p class="sous" id="resume"></p>
   <button class="gros" id="go">🎙 Commencer la visite</button>
   <div id="rappels"></div>
   <div id="liste"></div>
   <div id="bilan"></div>
-  <div class="bas">
-    <button class="btn" id="sauve">Sauvegarder</button>
-    <button class="btn" id="restaure">Restaurer</button>
-    <input type="file" id="fic" accept=".json,application/json" class="hide">
-  </div>
+
 </main>
 
 <!-- HISTORIQUE D'UNE RUCHE -->
@@ -602,11 +606,13 @@ $('nomR').onchange=()=>{const r=D.ruches.find(x=>x.n===rH);const v=$('nomR').val
 $('retour').onclick=()=>{$('histo').classList.add('hide');$('accueil').classList.remove('hide');accueil()};
 
 /* ---------- Sauvegarde ---------- */
-$('sauve').onclick=()=>{
+$('sauve').onclick=()=>{$('menu').classList.add('hide');
   const b=new Blob([JSON.stringify(D,null,1)],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='rucher-'+new Date().toISOString().slice(0,10)+'.json';a.click();
 };
-$('restaure').onclick=()=>$('fic').click();
+$('restaure').onclick=()=>{$('menu').classList.add('hide');$('fic').click()};
+$('menuB').onclick=e=>{e.stopPropagation();$('menu').classList.toggle('hide')};
+document.addEventListener('click',e=>{if(!e.target.closest('#menu,#menuB'))$('menu').classList.add('hide')});
 $('fic').onchange=async e=>{
   try{const d=JSON.parse(await e.target.files[0].text());if(!d.ruches||!d.visites)throw 0;
     if(confirm('Remplacer les données actuelles par cette sauvegarde ?')){D=d;enregistrer();accueil()}}
