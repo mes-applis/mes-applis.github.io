@@ -74,6 +74,12 @@ form.fm input,form.fm select{display:block;width:100%;margin-top:4px;min-height:
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .quick button[aria-pressed=true]{background:var(--bx);border-color:var(--bx);color:#fff}
 [hidden]{display:none!important}
+.ph{width:100%;height:100%;background:#f6f1ea;border-radius:14px;padding:8px 4px;box-shadow:0 14px 24px rgba(0,0,0,.6)}
+.ph img{width:100%;height:100%;object-fit:contain;pointer-events:none}
+.item.front .ph{box-shadow:0 0 0 2px var(--or),0 0 26px rgba(212,176,106,.45)}
+.big{background:#f6f1ea;border-radius:16px;height:220px;padding:10px;margin:6px 0 14px}
+.big img{width:100%;height:100%;object-fit:contain}
+.reco .ph{width:40px;height:104px;flex:none;padding:3px;border-radius:8px}
 @media(prefers-reduced-motion:reduce){.item{transition:none}}
 </style>
 </head>
@@ -155,6 +161,8 @@ function bottle(w){
  </svg>`;
 }
 
+function pic(w){return w.img&&!w.imgKo?`<div class="ph"><img src="${esc(w.img)}" alt="" draggable="false" referrerpolicy="no-referrer" data-id="${esc(w.id)}"></div>`:bottle(w)}
+addEventListener('error',e=>{const im=e.target;if(im.tagName==='IMG'&&im.dataset.id){const w=wines.find(x=>String(x.id)===im.dataset.id);if(w){w.imgKo=1;im.parentElement.outerHTML=bottle(w)}}},true);
 function chips(){
  const tot=wines.reduce((s,w)=>s+w.q,0);
  document.getElementById('tot').textContent=tot;
@@ -170,7 +178,7 @@ function build(){
  step=360/n;
  const vw=Math.min(stage.clientWidth,720);
  R=n<3?90:Math.max(150,Math.min(vw*0.42,(n*120)/(2*Math.PI)));
- ring.innerHTML=list.map((w,i)=>`<div class="item" data-i="${i}">${bottle(w)}</div>`).join('');
+ ring.innerHTML=list.map((w,i)=>`<div class="item" data-i="${i}">${pic(w)}</div>`).join('');
  angle=0;chips();render();
 }
 function render(){
@@ -218,6 +226,7 @@ function openWine(w){
  const year=new Date().getFullYear();
  const garde=!w.avant||w.avant>=9999?'—':w.avant<=year?'À boire maintenant':`À boire avant ${w.avant}`;
  card.innerHTML=`<button class="close" data-x>Fermer</button>
+ ${w.img&&!w.imgKo?`<div class="big"><img src="${esc(w.img)}" alt="" referrerpolicy="no-referrer"></div>`:''}
  <h2>${esc(w.d)}</h2><p class="sub">${esc(w.a)} · ${w.m||'Sans millésime'}</p>
  <div class="grid"><div><small>Couleur</small>${COL[w.t].n}</div><div><small>Garde</small>${garde}</div></div>
  <div class="qty"><button class="minus" data-d="-1" aria-label="Moins un">−1</button><div class="v"><b id="qv">${w.q}</b><small>en cave</small></div><button class="plus" data-d="1" aria-label="Plus un">+1</button></div>
@@ -232,7 +241,7 @@ function openWine(w){
  sheet.classList.add('on');
 }
 
-const SYN={saumon:['saumon','poisson'],poisson:['poisson'],cabillaud:['poisson'],sole:['poisson'],bar:['poisson'],huitre:['huîtres','fruits de mer'],huitres:['huîtres','fruits de mer'],crevette:['fruits de mer'],crevettes:['fruits de mer'],moules:['fruits de mer'],boeuf:['viande rouge'],'bœuf':['viande rouge'],steak:['viande rouge'],entrecote:['viande rouge'],cote:['viande rouge'],agneau:['agneau','viande rouge'],gigot:['agneau'],poulet:['volaille'],dinde:['volaille'],canard:['volaille','gibier'],chapon:['volaille'],chevreuil:['gibier'],sanglier:['gibier'],fromage:['fromage'],chevre:['fromage de chèvre','fromage'],'chèvre':['fromage de chèvre','fromage'],dessert:['dessert'],gateau:['dessert'],'gâteau':['dessert'],aperitif:['apéritif'],'apéritif':['apéritif'],apero:['apéritif'],barbecue:['grillades'],grillade:['grillades'],salade:['salade'],charcuterie:['charcuterie'],jambon:['charcuterie']};
+const SYN={saumon:['saumon','poisson'],poisson:['poisson'],cabillaud:['poisson'],sole:['poisson'],bar:['poisson'],huitre:['huîtres','fruits de mer'],huitres:['huîtres','fruits de mer'],crevette:['fruits de mer'],crevettes:['fruits de mer'],moules:['fruits de mer'],boeuf:['viande rouge'],'bœuf':['viande rouge'],steak:['viande rouge'],entrecote:['viande rouge'],cote:['viande rouge'],agneau:['agneau','viande rouge'],gigot:['agneau'],poulet:['volaille'],dinde:['volaille'],canard:['volaille','gibier'],chapon:['volaille'],chevreuil:['gibier'],sanglier:['gibier'],fromage:['fromage'],roquefort:['fromage bleu','fromage'],bleu:['fromage bleu'],foie:['foie gras'],gras:['foie gras'],asiatique:['apéritif'],chevre:['fromage de chèvre','fromage'],'chèvre':['fromage de chèvre','fromage'],dessert:['dessert'],gateau:['dessert'],'gâteau':['dessert'],aperitif:['apéritif'],'apéritif':['apéritif'],apero:['apéritif'],barbecue:['grillades'],grillade:['grillades'],salade:['salade'],charcuterie:['charcuterie'],jambon:['charcuterie']};
 function conseil(txt){
  const words=txt.toLowerCase().normalize('NFC').split(/[^a-zàâçéèêëîïôûùüÿœ]+/).filter(Boolean);
  const want=new Set();words.forEach(x=>(SYN[x]||SYN[x.replace(/s$/,'')]||[]).forEach(t=>want.add(t)));
@@ -250,7 +259,7 @@ function openAsk(){
   const r=conseil(t),res=document.getElementById('res');
   if(r===null){res.innerHTML='<p class="sub">Je ne reconnais pas ce plat. Essayez avec un mot simple : poisson, viande, fromage…</p>';return}
   if(!r.length){res.innerHTML='<p class="sub">Aucune bouteille de votre cave ne va vraiment avec ce plat.</p>';return}
-  res.innerHTML=r.map((w,i)=>`<div class="reco" data-id="${w.id}">${bottle(w)}<div><b>${i===0?'Mon conseil : ':''}${esc(w.d)}</b><small>${esc(w.a)} · ${w.m||'Sans millésime'} · ${COL[w.t].n} · ${w.q} en cave</small></div></div>`).join('');
+  res.innerHTML=r.map((w,i)=>`<div class="reco" data-id="${w.id}">${pic(w)}<div><b>${i===0?'Mon conseil : ':''}${esc(w.d)}</b><small>${esc(w.a)} · ${w.m||'Sans millésime'} · ${COL[w.t].n} · ${w.q} en cave</small></div></div>`).join('');
  };
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition,mic=document.getElementById('mic');
  if(!SR)mic.hidden=true;else mic.onclick=()=>{const r=new SR();r.lang='fr-FR';r.interimResults=false;mic.textContent='J\'écoute…';r.onresult=e=>{const t=e.results[0][0].transcript;document.getElementById('plat').value=t;show(t)};r.onend=()=>{mic.textContent='🎤 Dire le plat'};try{r.start()}catch(e){mic.textContent='🎤 Dire le plat'}};
@@ -263,7 +272,7 @@ function openAsk(){
  sheet.classList.add('on');
 }
 document.getElementById('askBtn').onclick=openAsk;
-const PL=['apéritif','poisson','saumon','fruits de mer','volaille','viande rouge','agneau','gibier','charcuterie','grillades','fromage','dessert'];
+const PL=['apéritif','foie gras','poisson','saumon','fruits de mer','volaille','viande rouge','agneau','gibier','charcuterie','grillades','fromage','fromage bleu','dessert'];
 const FORME={rouge:'bdx',blanc:'bgn',rose:'pro',champ:'chp'};
 function openForm(w){
  const nw=!w;w=w||{d:'',a:'',m:'',t:'rouge',q:1,avant:'',p:[]};
@@ -295,6 +304,10 @@ function openForm(w){
 document.getElementById('addBtn').onclick=()=>openForm();
 addEventListener('resize',()=>{build()});
 build();save();
+fetch('vins.json',{cache:'no-store'}).then(r=>r.ok?r.json():[]).then(cat=>{if(!cat.length)return;
+ wines=wines.filter(w=>!w.ex);
+ cat.forEach(c=>{const o=wines.find(w=>String(w.id)===String(c.id));if(o){const q=o.q;Object.assign(o,c,{q})}else wines.push({...c})});
+ save();build()}).catch(()=>{});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{});
 }
 </script>
